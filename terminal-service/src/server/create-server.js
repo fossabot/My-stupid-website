@@ -45,6 +45,8 @@ function completeRequest(request, logger, statusCode, details = {}) {
   });
 }
 
+const SPEC_ROUTE_PREFIX = "/docs-json";
+
 export function createServer({ logger, commandHandlers }) {
   const { handleExecute, handleInfo } = commandHandlers;
 
@@ -54,7 +56,7 @@ export function createServer({ logger, commandHandlers }) {
 
   fastify.register(swagger, {
     exposeRoute: true,
-    routePrefix: "/docs",
+    routePrefix: SPEC_ROUTE_PREFIX,
     openapi: {
       info: {
         title: "Terminal Service API",
@@ -80,7 +82,7 @@ export function createServer({ logger, commandHandlers }) {
       theme: "dark",
       layout: "modern",
       spec: {
-        url: "/docs/json",
+        url: `${SPEC_ROUTE_PREFIX}/json`,
       },
       hideDownloadButton: true,
     },

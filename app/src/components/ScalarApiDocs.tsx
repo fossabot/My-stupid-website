@@ -1,10 +1,6 @@
-import { lazy, Suspense, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
+import { ApiReference } from "@scalar/api-reference-react";
 import "@scalar/api-reference-react/style.css";
-
-const ScalarApiReference = lazy(async () => {
-  const module = await import("@scalar/api-reference-react");
-  return { default: module.ApiReference };
-});
 
 const scalarShellStyles: CSSProperties = {
   "--scalar-color-accent": "#49ff49",
@@ -20,18 +16,13 @@ const scalarShellStyles: CSSProperties = {
 
 interface ScalarApiDocsProps {
   schemaUrl: string;
-  fallbackMessage?: string;
 }
 
-const DEFAULT_FALLBACK = "Booting up API console…";
-
-function ScalarApiDocs({ schemaUrl, fallbackMessage = DEFAULT_FALLBACK }: ScalarApiDocsProps) {
+function ScalarApiDocs({ schemaUrl }: ScalarApiDocsProps) {
   return (
-    <Suspense fallback={<p className="font-mono text-sm text-terminal-cyan">{fallbackMessage}</p>}>
-      <div className="rounded-lg border border-terminal-green bg-black" style={scalarShellStyles}>
-        <ScalarApiReference schema={{ url: schemaUrl }} />
-      </div>
-    </Suspense>
+    <div className="rounded-lg border border-terminal-green bg-black" style={scalarShellStyles}>
+      <ApiReference configuration={{ spec: { url: schemaUrl }, layout: "modern", hideDownloadButton: true }} />
+    </div>
   );
 }
 
