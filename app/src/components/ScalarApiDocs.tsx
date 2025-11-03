@@ -1,6 +1,14 @@
-import { type CSSProperties } from "react";
-import { ApiReference } from "@scalar/api-reference-react";
+import { lazy, Suspense, type ComponentType, type CSSProperties } from "react";
 import "@scalar/api-reference-react/style.css";
+
+type ScalarApiReferenceComponent = ComponentType<{ configuration?: Record<string, unknown> }>;
+const ScalarApiReference = lazy<ScalarApiReferenceComponent>(async () => {
+  const module = await import("@scalar/api-reference-react");
+  const typedModule = module as { ApiReference?: ScalarApiReferenceComponent; default?: ScalarApiReferenceComponent };
+  const Fallback: ScalarApiReferenceComponent = () => null;
+  const Component = typedModule.ApiReference ?? typedModule.default ?? Fallback;
+  return { default: Component };
+});
 
 const scalarShellStyles: CSSProperties = {
   "--scalar-color-accent": "#49ff49",
@@ -16,13 +24,18 @@ const scalarShellStyles: CSSProperties = {
 
 interface ScalarApiDocsProps {
   schemaUrl: string;
+  fallbackMessage?: string;
 }
 
-function ScalarApiDocs({ schemaUrl }: ScalarApiDocsProps) {
+const DEFAULT_FALLBACK = "Booting up API console…";
+
+function ScalarApiDocs({ schemaUrl, fallbackMessage = DEFAULT_FALLBACK }: ScalarApiDocsProps) {
   return (
-    <div className="rounded-lg border border-terminal-green bg-black" style={scalarShellStyles}>
-      <ApiReference configuration={{ spec: { url: schemaUrl }, layout: "modern", hideDownloadButton: true }} />
-    </div>
+    <Suspense fallback={<p className="font-mono text-sm text-terminal-cyan">{fallbackMessage}</p>}>
+      <div className="rounded-lg border border-terminal-green bg-black" style={scalarShellStyles}>
+        <ScalarApiReference configuration={{ spec: { url: schemaUrl }, layout: "modern", hideDownloadButton: true }} />
+      </div>
+    </Suspense>
   );
 }
 
