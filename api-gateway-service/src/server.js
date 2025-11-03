@@ -1,7 +1,7 @@
 import fastifyCookie from "@fastify/cookie";
 import fastifySession from "@fastify/session";
 import swagger from "@fastify/swagger";
-import swaggerUi from "@fastify/swagger-ui";
+import scalarApiReference from "@scalar/fastify-api-reference";
 import underPressure from "@fastify/under-pressure";
 import Fastify from "fastify";
 import { config } from "./config.js";
@@ -91,6 +91,8 @@ fastify.register(fastifyCookie, {
 });
 
 fastify.register(swagger, {
+  exposeRoute: true,
+  routePrefix: "/docs",
   openapi: {
     info: {
       title: "Gateway API",
@@ -111,11 +113,15 @@ fastify.register(swagger, {
   },
 });
 
-fastify.register(swaggerUi, {
+fastify.register(scalarApiReference, {
   routePrefix: "/docs",
-  uiConfig: {
-    docExpansion: "list",
-    deepLinking: false,
+  configuration: {
+    theme: "dark",
+    layout: "modern",
+    spec: {
+      url: "/docs/json",
+    },
+    hideDownloadButton: true,
   },
 });
 

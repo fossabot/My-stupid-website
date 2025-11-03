@@ -1,7 +1,7 @@
 import fastifyCors from "@fastify/cors";
 import fastifyHelmet from "@fastify/helmet";
 import swagger from "@fastify/swagger";
-import swaggerUi from "@fastify/swagger-ui";
+import scalarApiReference from "@scalar/fastify-api-reference";
 import underPressure from "@fastify/under-pressure";
 import Fastify from "fastify";
 import { randomUUID } from "node:crypto";
@@ -53,6 +53,8 @@ export function createServer({ logger, commandHandlers }) {
   });
 
   fastify.register(swagger, {
+    exposeRoute: true,
+    routePrefix: "/docs",
     openapi: {
       info: {
         title: "Terminal Service API",
@@ -72,11 +74,15 @@ export function createServer({ logger, commandHandlers }) {
     },
   });
 
-  fastify.register(swaggerUi, {
+  fastify.register(scalarApiReference, {
     routePrefix: "/docs",
-    uiConfig: {
-      docExpansion: "list",
-      deepLinking: false,
+    configuration: {
+      theme: "dark",
+      layout: "modern",
+      spec: {
+        url: "/docs/json",
+      },
+      hideDownloadButton: true,
     },
   });
 

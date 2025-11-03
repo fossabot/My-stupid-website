@@ -1,7 +1,7 @@
 import rateLimit from "@fastify/rate-limit";
 import fastifyRedis from "@fastify/redis";
 import swagger from "@fastify/swagger";
-import swaggerUi from "@fastify/swagger-ui";
+import scalarApiReference from "@scalar/fastify-api-reference";
 import underPressure from "@fastify/under-pressure";
 import Fastify from "fastify";
 import { config } from "../config/index.js";
@@ -31,6 +31,8 @@ export function createApp(deps) {
   registerOpenApiSchemas(fastify);
 
   fastify.register(swagger, {
+    exposeRoute: true,
+    routePrefix: "/docs",
     openapi: {
       info: {
         title: "Radio Service API",
@@ -51,11 +53,15 @@ export function createApp(deps) {
     },
   });
 
-  fastify.register(swaggerUi, {
+  fastify.register(scalarApiReference, {
     routePrefix: "/docs",
-    uiConfig: {
-      docExpansion: "list",
-      deepLinking: false,
+    configuration: {
+      theme: "dark",
+      layout: "modern",
+      spec: {
+        url: "/docs/json",
+      },
+      hideDownloadButton: true,
     },
   });
 
