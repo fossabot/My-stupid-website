@@ -62,8 +62,6 @@ const fastify = Fastify({
   trustProxy: config.trustProxy,
 });
 
-const SPEC_ROUTE_PREFIX = "/docs-json";
-
 const sessionResponseSchema = {
   type: "object",
   additionalProperties: false,
@@ -93,8 +91,7 @@ fastify.register(fastifyCookie, {
 });
 
 fastify.register(swagger, {
-  exposeRoute: true,
-  routePrefix: SPEC_ROUTE_PREFIX,
+  exposeRoute: false,
   exposeRoute: true,
   routePrefix: "/docs",
   openapi: {
@@ -117,13 +114,17 @@ fastify.register(swagger, {
   },
 });
 
+fastify.get("/docs/json", async (_request, reply) => {
+  reply.headers({ "Content-Type": "application/json" }).send(fastify.swagger());
+});
+
 fastify.register(scalarApiReference, {
   routePrefix: "/docs",
   configuration: {
     theme: "dark",
     layout: "modern",
     spec: {
-      url: `${SPEC_ROUTE_PREFIX}/json`,
+      url: "/docs/json",
     },
     hideDownloadButton: true,
   },

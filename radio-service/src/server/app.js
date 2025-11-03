@@ -21,8 +21,6 @@ function createStationsLoader({ redis, ensureRedis, loadStations }) {
   };
 }
 
-const SPEC_ROUTE_PREFIX = "/docs-json";
-
 export function createApp(deps) {
   const { loadStations, updateStations, recordStationClick } = deps;
   const fastify = Fastify({
@@ -33,8 +31,7 @@ export function createApp(deps) {
   registerOpenApiSchemas(fastify);
 
   fastify.register(swagger, {
-    exposeRoute: true,
-    routePrefix: SPEC_ROUTE_PREFIX,
+    exposeRoute: false,
     exposeRoute: true,
     routePrefix: "/docs",
     openapi: {
@@ -57,13 +54,19 @@ export function createApp(deps) {
     },
   });
 
+  fastify.get("/docs/json", async (_request, reply) => {
+    return reply
+      .headers({ "Content-Type": "application/json" })
+      .send(fastify.swagger());
+  });
+
   fastify.register(scalarApiReference, {
     routePrefix: "/docs",
     configuration: {
       theme: "dark",
       layout: "modern",
       spec: {
-        url: `${SPEC_ROUTE_PREFIX}/json`,
+        url: "/docs/json",
       },
       hideDownloadButton: true,
     },
