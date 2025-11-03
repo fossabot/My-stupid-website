@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
-import SwaggerUI from "swagger-ui-react";
-import "swagger-ui-react/swagger-ui.css";
 import { TerminalPrompt } from "@/components/SecureTerminal";
+import ScalarApiDocs from "@/components/ScalarApiDocs";
 
 const GatewayDocs = () => (
   <div className="min-h-screen bg-slate-950 p-4 sm:p-8">
@@ -20,8 +19,8 @@ const GatewayDocs = () => (
         )}
       />
     </div>
-    <div className="mx-auto max-w-5xl rounded-lg bg-white p-4 shadow-lg">
-      <SwaggerUI url="/api/docs/json" docExpansion="list" deepLinking={false} />
+    <div className="mx-auto max-w-5xl rounded-lg border-2 border-terminal-green bg-black p-4 shadow-lg">
+      <ScalarApiDocs schemaUrl="/api/docs/json" />
     </div>
   </div>
 );
